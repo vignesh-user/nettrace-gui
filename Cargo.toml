@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = ["core", "winapi", "src-tauri"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+authors = ["Vignesh Subramanian"]
+license = "MIT"
+publish = false
+
+# panic stays at the default "unwind": event handling relies on
+# catch_unwind so that one malformed event cannot end a capture.
+[profile.release]
+opt-level     = 3
+lto           = "fat"
+codegen-units = 1
+strip         = "symbols"

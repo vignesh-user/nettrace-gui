@@ -1,0 +1,16 @@
+[package]
+name = "nettrace-core"
+description = "Process-centric capture of connections and DNS lookups from ETW"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nettrace-winapi = { path = "../winapi", version = "1.0.0" }
+ferrisetw = "1"
+serde = { version = "1", features = ["derive"] }
+# Already part of Tauri. The feature keeps fields in the order we give them.
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"

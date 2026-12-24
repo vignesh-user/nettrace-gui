@@ -1,0 +1,24 @@
+[package]
+name = "nettrace-gui"
+description = "NetTrace: process-centric network capture for live response"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "NetTrace"
+path = "src/main.rs"
+# No logic to test here, and test programs lack the manifest Tauri needs.
+test = false
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+nettrace-core = { path = "../core", version = "1.0.0" }
+nettrace-winapi = { path = "../winapi", version = "1.0.0" }
+serde = { version = "1", features = ["derive"] }
+# custom-protocol: always use the UI built into the .exe, never a dev server.
+tauri = { version = "2", features = ["custom-protocol"] }

@@ -1,0 +1,259 @@
+/* "Classic": neutral greys, like a traditional Windows tool. Dark mode has the
+   colours of TCPView, measured: one background, and a column header darker than
+   it. The selected row is a see-through blue between two thin lines, also as in
+   TCPView. Blue marks only what is selected or active, amber a warning, red
+   only stopping, errors, lost events and the question before a capture is
+   discarded, and green only an applied filter. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #1d1d1d);
+  --bar: light-dark(#f5f5f5, #1d1d1d);
+  --head: light-dark(#e6e6e6, #171717);
+  --raise: light-dark(#e6e6e6, #303030);
+  --line: light-dark(#d6d6d6, #383838);
+  --text: light-dark(#1f1f1f, #ececec);
+  --dim: light-dark(#636363, #9b9b9b);
+  --hover: light-dark(#f0f0f0, #272727);
+  --button: light-dark(#ffffff, #2b2b2b);
+  --accent: light-dark(#2f5d86, #7fa6c9);
+  --select: light-dark(#2f5d86, #2b5278);
+  --mark: light-dark(rgb(47 125 200 / 18%), rgb(30 115 190 / 32%));
+  --mark-line: light-dark(#6fa3d3, #2d72ab);
+  --good: light-dark(#2f6b46, #7fb08f);
+  --warn: light-dark(#7a5a14, #cfae70);
+  --bad: light-dark(#a5352c, #d98880);
+  --bad-bg: light-dark(#f9eae8, #352422);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+#root { display: flex; flex-direction: column; }
+body { background: var(--bg); color: var(--text); font: 13px/1.4 "Segoe UI", sans-serif; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* These large areas get no frame: the selected row or cell shows where the keys act. */
+:is(.table, .tree, .panel, .help):focus-visible { outline: 0; }
+.icon { width: 15px; height: 15px; flex: none; }
+.mono { font-family: Consolas, monospace; }
+em { color: var(--dim); font-style: normal; }
+b { font-weight: 600; }
+
+button {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px;
+  font: inherit; color: inherit; background: var(--button);
+  border: 1px solid var(--line); border-radius: 3px;
+}
+button:hover:enabled { background: var(--hover); }
+button:disabled { opacity: 0.45; }
+button.link { padding: 0 2px; color: var(--accent); background: none; border: 0; }
+button.link:hover { text-decoration: underline; }
+
+header, footer, .notice, .only, .tabs, .side-head {
+  display: flex; align-items: center; flex: none;
+  background: var(--bar); border: 0 solid var(--line); border-bottom-width: 1px;
+}
+header { gap: 2px; height: 38px; padding: 0 8px; white-space: nowrap; }
+header button { padding: 5px 11px; background: none; border-color: transparent; }
+header button:hover:enabled, .tools button:hover:enabled { background: var(--raise); }
+header > span:not(.end) { padding: 0 9px; }
+.start .icon { color: var(--good); }
+.stop .icon { color: var(--bad); }
+.gap { width: 1px; height: 20px; margin: 0 8px; background: var(--line); }
+.end { margin-left: auto; }
+.menu { display: flex; align-items: center; padding-left: 9px; }
+.menu select { padding: 4px; font: inherit; color: inherit; background: var(--bar); border: 0; border-radius: 3px; }
+.menu select:hover { background: var(--raise); }
+
+.notice { gap: 8px; padding: 7px 12px; }
+.notice > span { margin-right: auto; overflow-wrap: anywhere; }
+.notice button { flex: none; }
+.notice > .icon, .only > .icon { color: var(--warn); }
+.error { background: var(--bad-bg); }
+:is(.error, .discard) > .icon { color: var(--bad); }
+.only { gap: 8px; min-height: 30px; padding: 3px 12px; background: var(--bg); }
+.only .link { margin-left: 12px; white-space: nowrap; }
+
+.filter {
+  display: flex; align-items: center; gap: 8px; flex: none; height: 34px; padding: 0 8px 0 12px;
+  white-space: nowrap; border-bottom: 1px solid var(--line);
+}
+.filter > .icon { color: var(--dim); }
+/* Green means that a filter hides rows, as in Wireshark. */
+.filter.on { background: light-dark(#d9eddf, #1f4030); }
+/* Also the question before a capture is lost. */
+.filter.wrong, .discard { background: light-dark(#f7dcd9, #4b2623); }
+.filter:is(.on, .wrong) > :is(.icon, span) { color: var(--text); }
+.filter input {
+  flex: 1; min-width: 120px; height: 24px; padding: 0 4px; font-size: 13px;
+  color: inherit; background: none; border: 0; border-radius: 0;
+}
+.filter input::placeholder { color: var(--dim); }
+.filter > span { color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+.filter > .caution { color: var(--warn); }
+.filter button { flex: none; padding: 2px 9px; background: none; border-color: transparent; }
+.filter button:hover:enabled { background: var(--raise); }
+.help { flex: none; max-height: 55vh; overflow: auto; }
+.help table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.help :is(th, td) { padding: 3px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.help :is(th, td) + :is(th, td) { border-left: 1px solid var(--line); }
+.help th { background: var(--head); white-space: nowrap; }
+.help thead th { position: sticky; top: 0; font-weight: 650; }
+.help tbody th { font-weight: 400; color: var(--dim); }
+.help td { white-space: pre-wrap; }
+.help td:last-child { white-space: nowrap; }
+code { font: 12.5px Consolas, monospace; }
+.about {
+  width: min(620px, 94vw); max-height: 94vh; padding: 0; overflow: auto; white-space: normal; line-height: 1.5;
+  color: var(--text); background: var(--bg); border: 1px solid var(--dim);
+}
+.about::backdrop { background: rgb(0 0 0 / 45%); }
+.about .sides { display: grid; grid-template-columns: 190px minmax(0, 1fr); }
+.about :is(h1, p, ul) { margin: 0; padding: 0; }
+.about h1 { margin-top: 12px; font-size: 20px; font-weight: 600; }
+.who { display: flex; flex-direction: column; padding: 24px 20px; color: var(--dim); background: var(--head); border-right: 1px solid var(--line); }
+.who :is(h1, b) { color: var(--text); }
+.who .last { margin: auto 0 12px; padding-top: 20px; }
+.what { display: flex; flex-direction: column; gap: 9px; padding: 22px 24px 18px; }
+.what ul { display: grid; gap: 12px; margin: 8px 0; list-style: none; }
+.what li { display: flex; gap: 13px; }
+.what li .icon { width: 20px; height: 20px; margin-top: 2px; color: var(--accent); }
+.what .privacy { padding-top: 12px; color: var(--dim); border-top: 1px solid var(--line); }
+.what button { align-self: end; padding: 5px 18px; background: var(--button); border-color: var(--line); }
+.context {
+  position: fixed; left: 0; top: 0; z-index: 10; min-width: 200px; max-width: min(620px, 95vw); padding: 3px 0;
+  background: var(--bar); border: 1px solid var(--dim); box-shadow: 0 3px 10px rgb(0 0 0 / 30%);
+}
+.context > div + div { margin-top: 3px; padding-top: 3px; border-top: 1px solid var(--line); }
+.context button {
+  display: flex; gap: 10px; width: 100%; padding: 3px 14px; text-align: left;
+  background: none; border: 0; border-radius: 0; outline: 0;
+}
+.context button:focus { color: #ffffff; background: var(--select); }
+.context code { overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+
+.body { display: flex; flex: 1; min-height: 0; }
+aside {
+  display: flex; flex-direction: column; flex: none; position: relative;
+  background: var(--bar); border-right: 1px solid var(--line);
+}
+.side-head { justify-content: space-between; height: 32px; padding: 0 10px; }
+.tree { flex: 1; min-height: 0; overflow: auto; position: relative; }
+.tree .empty { margin-top: 24px; }
+.node {
+  position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 6px;
+  width: 100%; height: 24px; padding-right: 10px; white-space: pre; user-select: none;
+}
+.node:hover { background: var(--hover); }
+.node em { flex: none; font-size: 12px; }
+.node .text { flex: 0 1 auto; min-width: 40px; }
+.node .count { margin-left: auto; font-variant-numeric: tabular-nums; }
+.exited { color: var(--dim); }
+.twist { flex: none; width: 16px; height: 24px; margin-right: -4px; display: grid; place-items: center; }
+.twist::before {
+  content: ""; border: 4px solid transparent; border-left: 5px solid var(--dim); border-right-width: 0;
+}
+.twist.open::before { rotate: 90deg; }
+.twist[hidden] { display: grid; visibility: hidden; }
+main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+
+.table { flex: 1; min-height: 0; overflow: auto; position: relative; }
+.row {
+  display: grid; grid-template-columns: var(--columns); height: 24px; min-width: var(--width);
+  align-items: center;
+}
+.row > span {
+  display: flex; align-items: center; gap: 7px; min-width: 0; height: 100%; padding: 0 10px;
+  white-space: pre; position: relative;
+}
+.text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.program { width: 16px; height: 16px; flex: none; }
+.head {
+  position: sticky; top: 0; z-index: 1; height: 30px; user-select: none;
+  background: var(--head); border-bottom: 1px solid var(--line); font-weight: 650;
+}
+/* Hides the pixel of row text that shows above the header at some scales. */
+.head::before { content: ""; position: absolute; inset: -2px 0 auto; height: 4px; background: var(--head); }
+.head > span { padding: 0; }
+.head button {
+  width: 100%; height: 100%; padding: 0 10px; gap: 6px; min-width: 0; font-weight: inherit; white-space: pre;
+  background: none; border: 0; border-radius: 0;
+}
+.head button:hover:enabled { background: var(--line); }
+.arrow { flex: none; border: 4px solid transparent; border-top-width: 0; border-bottom: 5px solid var(--dim); }
+.arrow.descending { rotate: 180deg; }
+.head > span + span { border-left: 1px solid var(--line); }
+.head small { font-weight: 400; color: var(--dim); }
+.edge { position: absolute; inset: 0 -4px 0 auto; width: 8px; z-index: 1; cursor: col-resize; touch-action: none; }
+.head > :last-child .edge { right: 0; }
+.rows { position: relative; min-width: var(--width); }
+.rows .row {
+  position: absolute; top: 0; left: 0; width: 100%; font-variant-numeric: tabular-nums; user-select: none;
+}
+.rows .row:hover { background: var(--hover); }
+.rows .old { color: color-mix(in srgb, var(--text) 75%, var(--bg)); }
+.rows .row[aria-selected="true"], .node[aria-selected="true"] {
+  background: var(--mark); box-shadow: inset 0 1px var(--mark-line), inset 0 -1px var(--mark-line);
+}
+/* What Ctrl+C copies. */
+.table:focus .cell { outline: 1px solid var(--text); outline-offset: -2px; }
+.empty { margin: 56px 0; text-align: center; color: var(--dim); }
+
+/* A lookup that failed. */
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+/* Cut short before the name of the process is. */
+:is(.row, .node) .services { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag {
+  flex: none; padding: 0 5px; font: 600 10px/15px "Segoe UI", sans-serif;
+  color: var(--dim); border: 1px solid var(--line); border-radius: 2px;
+}
+.tag.own { background: var(--raise); }
+.mark { display: grid; color: var(--text); }
+.mark .icon { width: 13px; height: 13px; fill: currentColor; }
+
+.grip { position: absolute; inset: -4px 0 auto; height: 8px; z-index: 2; cursor: ns-resize; touch-action: none; }
+.grip.vertical { inset: 0 -4px 0 auto; width: 8px; height: auto; cursor: ew-resize; }
+.grip:hover, .edge:hover { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+.tabs { justify-content: space-between; height: 32px; padding: 0 8px 0 4px; }
+.tabs > div { display: flex; height: 100%; }
+.tabs button { border: 0; border-radius: 0; background: none; white-space: nowrap; }
+.tabs [role="tab"] { padding: 0 12px; color: var(--dim); border-bottom: 2px solid transparent; }
+.tabs [role="tab"][aria-selected="true"] { color: var(--text); font-weight: 600; border-color: var(--accent); }
+.tabs .plain { padding: 5px; }
+.tools { gap: 2px; align-items: center; }
+.tools button { padding: 3px 9px; border-radius: 3px; color: var(--dim); }
+.tools button[aria-pressed="true"] { color: var(--text); background: var(--raise); }
+.tools > span { padding: 0 8px; font-weight: 600; white-space: nowrap; }
+.choice { display: flex; gap: 2px; margin-right: 10px; }
+.note {
+  display: flex; align-items: center; gap: 8px; flex: none; padding: 4px 12px 4px 20px;
+  color: var(--dim); border-bottom: 1px solid var(--line);
+}
+.note input {
+  flex: 1; min-width: 100px; padding: 3px 6px; font: inherit; color: var(--text);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 0;
+}
+/* The title bar says it too. */
+@media (max-width: 960px) { .admin { display: none; } header .gap { margin: 0 2px; } }
+
+.details { display: flex; flex-direction: column; flex: none; position: relative; }
+/* Shows where the panel starts, below a table that looks much like it. */
+.details > .tabs { --raise: light-dark(#d2d2d2, #3d3d3d); background: light-dark(#e2e2e2, #2b2b2b); }
+.panel { flex: 1; min-height: 0; overflow: auto; }
+/* The details read as a table. */
+dl { display: grid; grid-template-columns: 146px minmax(0, 1fr); align-content: start; margin: 0; }
+dt, dd { padding: 4px 12px; border-bottom: 1px solid var(--line); }
+dt { padding-left: 20px; color: var(--dim); background: var(--head); border-right: 1px solid var(--line); }
+dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.more { display: flex; gap: 14px; padding-top: 2px; font-family: "Segoe UI", sans-serif; }
+.more .link { padding: 0; }
+pre { margin: 0; padding: 11px 20px; font: 12.5px/1.45 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+footer {
+  gap: 18px; height: 26px; padding: 0 12px; border-width: 1px 0 0;
+  color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden;
+}
+.lost, .interrupted { color: var(--bad); font-weight: 600; }
+.running { color: var(--good); font-weight: 600; }
+.caution { color: var(--warn); }

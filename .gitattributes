@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.ico binary
+*.png binary
+Cargo.lock linguist-generated
+ui/package-lock.json linguist-generated
