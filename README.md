@@ -33,7 +33,7 @@ Answering them usually takes several tools. **NetTrace shows the answers in one 
 
 You check a computer and find `notepad.exe` in the list. The name looks normal. But Notepad only writes notes, **so why is it connecting to port 4444?** 🤨
 
-<img width="600" alt="notepad" src="https://github.com/user-attachments/assets/dfffec20-3fea-4c64-bd71-79f3a1dec200" />
+<img width="1000" alt="notepad_meme" src="https://github.com/user-attachments/assets/75a01c9f-1685-49df-9ac9-6da70d3bc73f" />
 
 ### What makes it different
 
